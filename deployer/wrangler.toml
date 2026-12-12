@@ -1,0 +1,9 @@
+# قبل از dev/deploy یک‌بار `npm run deployer:build` را اجرا کنید
+# (سورس پنل داخل src/lite-source.js تولید می‌شود).
+name = "zeus-lite-deployer"
+main = "src/index.js"
+compatibility_date = "2026-01-01"
+
+# برای تست محلی با سرور شبیه‌ساز کلادفلر می‌توان این متغیر را ست کرد:
+# [vars]
+# CF_API_BASE = "http://127.0.0.1:8901/client/v4"

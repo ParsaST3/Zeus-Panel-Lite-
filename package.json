@@ -1,0 +1,20 @@
+{
+  "name": "zeus-lite",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Lightweight single-file VLESS-over-WebSocket panel for Cloudflare Workers + D1",
+  "scripts": {
+    "dev": "wrangler dev --port 8799",
+    "deploy": "wrangler deploy",
+    "db:init": "wrangler d1 execute zeus-lite --remote --file=./schema.sql",
+    "test": "node test/smoke.mjs",
+    "deployer:build": "node deployer/build.mjs",
+    "deployer:dev": "node deployer/build.mjs && wrangler dev --config deployer/wrangler.toml --port 8798",
+    "deployer:deploy": "node deployer/build.mjs && wrangler deploy --config deployer/wrangler.toml"
+  },
+  "devDependencies": {
+    "esbuild": "^0.28.0",
+    "wrangler": "^4.0.0"
+  }
+}

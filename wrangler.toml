@@ -1,0 +1,10 @@
+name = "zeus-lite"
+main = "src/index.js"
+compatibility_date = "2026-01-01"
+
+# بعد از ساخت دیتابیس با دستور زیر، مقدار database_id را اینجا بگذارید:
+#   npx wrangler d1 create zeus-lite
+[[d1_databases]]
+binding = "DB"
+database_name = "zeus-lite"
+database_id = "00000000-0000-0000-0000-000000000000"
