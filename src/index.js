@@ -826,39 +826,36 @@ async function handleSub(url, env) {
 /* ------------------------------------------------------------------ */
 export default {
   async fetch(request, env, ctx) {
-    const url = new URL(request.url);
-
-    if ((request.headers.get("Upgrade") || "").toLowerCase() === "websocket") {
-      return handleVless(request, env, ctx);
-    }
-
     try {
-      await ensureSchema(env.DB);
-    } catch (err) {
-      return new Response("Database error: " + err.message, { status: 500 });
-    }
+      const url = new URL(request.url);
+      const isWebSocket = (request.headers.get("Upgrade") || "").toLowerCase() === "websocket";
 
-    if (url.pathname.startsWith("/api/")) {
-      try {
-        return await handleApi(request, env, url);
-      } catch (err) {
-        return json({ error: err.message }, 500);
+      // صفحات عمومی نباید به D1 وابسته باشند؛ ابتدا مسیرهای بدون دیتابیس را پاسخ بده.
+      if (isWebSocket) return await handleVless(request, env, ctx);
+      if (url.pathname === "/") return Response.redirect(url.origin + "/panel", 302);
+      if (url.pathname === "/panel" || url.pathname === "/login") return html(PANEL_HTML);
+      if (!url.pathname.startsWith("/api/") && !url.pathname.startsWith("/sub/")) {
+        return new Response("Not Found", { status: 404 });
       }
-    }
-    if (url.pathname.startsWith("/sub/")) {
-      try {
-        return await handleSub(url, env);
-      } catch (err) {
-        return new Response("Error", { status: 500 });
+
+      if (!env || !env.DB) {
+        console.error("ZEUS Lite: D1 binding DB is missing");
+        return new Response("Database binding DB is not configured", { status: 503 });
       }
+
+      await ensureSchema(env.DB);
+
+      if (url.pathname.startsWith("/api/")) return await handleApi(request, env, url);
+      if (url.pathname.startsWith("/sub/")) return await handleSub(url, env);
+
+      return new Response("Not Found", { status: 404 });
+    } catch (err) {
+      console.error("ZEUS Lite fetch exception:", err && (err.stack || err.message) || err);
+      return new Response("Internal Worker Error", {
+        status: 500,
+        headers: { "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "no-store" },
+      });
     }
-    if (url.pathname === "/panel" || url.pathname === "/login") {
-      return html(PANEL_HTML);
-    }
-    if (url.pathname === "/") {
-      return Response.redirect(url.origin + "/panel", 302);
-    }
-    return new Response("Not Found", { status: 404 });
   },
 };
 
