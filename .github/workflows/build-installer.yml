@@ -14,7 +14,15 @@ jobs:
   build:
     runs-on: windows-latest
     steps:
-      - uses: actions/checkout@v4
+      - name: Download source files (SHA-256 repository compatible)
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force installer, src | Out-Null
+          $base = "https://raw.githubusercontent.com/ParsaST3/Zeus-Panel-Lite-/main"
+          Invoke-WebRequest "$base/installer/zeus_installer.py" -OutFile "installer/zeus_installer.py"
+          Invoke-WebRequest "$base/installer/build.py" -OutFile "installer/build.py"
+          Invoke-WebRequest "$base/installer/requirements.txt" -OutFile "installer/requirements.txt"
+          Invoke-WebRequest "$base/src/index.js" -OutFile "src/index.js"
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
