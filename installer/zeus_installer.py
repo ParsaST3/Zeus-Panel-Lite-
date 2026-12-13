@@ -37,7 +37,7 @@ class ZeusInstaller:
         root.geometry("650x630")
         root.minsize(600, 540)
         root.configure(bg="#0b1018")
-        self.token = tk.StringVar()
+        self.token = tk.StringVar(master=root)
         self.account = tk.StringVar()
         self.worker = tk.StringVar(value="zeus-lite")
         self.status = tk.StringVar(value="توکن Cloudflare را وارد کنید.")
@@ -61,12 +61,20 @@ class ZeusInstaller:
         self.label(card, "Cloudflare API Token")
         tokenrow = tk.Frame(card, bg="#111a26")
         tokenrow.pack(fill="x", pady=(5, 12))
-        self.token_entry = tk.Entry(tokenrow, textvariable=self.token, show="•",
+        self.token_entry = tk.Entry(tokenrow, textvariable=self.token, show="",
                                     bg="#0a111b", fg="#eaf0f8", insertbackground="white",
-                                    relief="flat", font=("Consolas", 10))
+                                    relief="flat", font=("Consolas", 10), exportselection=False)
         self.token_entry.pack(side="left", fill="x", expand=True, ipady=10, padx=(0, 8))
-        tk.Button(tokenrow, text="نمایش", command=self.toggle_token, bg="#263548",
-                  fg="white", relief="flat", padx=12).pack(side="right")
+        self.token_entry.bind("<Control-v>", self.paste_token)
+        self.token_entry.bind("<Control-V>", self.paste_token)
+        self.token_entry.bind("<Shift-Insert>", self.paste_token)
+        self.token_menu = tk.Menu(self.root, tearoff=0)
+        self.token_menu.add_command(label="Paste", command=self.paste_token)
+        self.token_menu.add_command(label="Select all", command=lambda: self.token_entry.select_range(0, "end"))
+        self.token_entry.bind("<Button-3>", self.show_token_menu)
+        self.token_toggle = tk.Button(tokenrow, text="مخفی", command=self.toggle_token, bg="#263548",
+                  fg="white", relief="flat", padx=12)
+        self.token_toggle.pack(side="right")
         tk.Button(card, text="ساخت توکن با دسترسی‌های آماده",
                   command=self.open_token_page, bg="#263548", fg="#f5b301",
                   activebackground="#344963", relief="flat",
@@ -106,7 +114,27 @@ class ZeusInstaller:
         self.set_status("فرم ساخت توکن ZEUS با دسترسی‌های لازم باز شد؛ فقط Create Token را بزنید و توکن را کپی کنید.")
 
     def toggle_token(self):
-        self.token_entry.configure(show="" if self.token_entry.cget("show") else "•")
+        hidden = self.token_entry.cget("show") == ""
+        self.token_entry.configure(show="•" if hidden else "")
+        self.token_toggle.configure(text="نمایش" if hidden else "مخفی")
+
+    def paste_token(self, event=None):
+        try:
+            value = self.root.clipboard_get()
+            self.token_entry.focus_set()
+            try:
+                self.token_entry.delete("sel.first", "sel.last")
+            except tk.TclError:
+                pass
+            self.token_entry.insert("insert", value.strip())
+            self.token.set(self.token_entry.get())
+        except tk.TclError:
+            self.set_status("Clipboard خالی است یا متن قابل Paste نیست.")
+        return "break"
+
+    def show_token_menu(self, event):
+        self.token_entry.focus_set()
+        self.token_menu.tk_popup(event.x_root, event.y_root)
 
     def logline(self, text):
         def add():
