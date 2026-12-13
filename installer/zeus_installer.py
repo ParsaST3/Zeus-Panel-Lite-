@@ -3,6 +3,7 @@ import os
 import re
 import sys
 import threading
+import webbrowser
 import tkinter as tk
 from tkinter import ttk, messagebox
 from pathlib import Path
@@ -33,7 +34,7 @@ class ZeusInstaller:
     def __init__(self, root):
         self.root = root
         root.title("ZEUS Lite | نصب‌کننده ویندوز")
-        root.geometry("650x590")
+        root.geometry("650x630")
         root.minsize(600, 540)
         root.configure(bg="#0b1018")
         self.token = tk.StringVar()
@@ -66,6 +67,10 @@ class ZeusInstaller:
         self.token_entry.pack(side="left", fill="x", expand=True, ipady=10, padx=(0, 8))
         tk.Button(tokenrow, text="نمایش", command=self.toggle_token, bg="#263548",
                   fg="white", relief="flat", padx=12).pack(side="right")
+        tk.Button(card, text="دریافت API Token از Cloudflare",
+                  command=self.open_token_page, bg="#263548", fg="#f5b301",
+                  activebackground="#344963", relief="flat",
+                  font=("Segoe UI", 9, "bold"), pady=8).pack(fill="x", pady=(0, 10))
         tk.Button(card, text="بررسی توکن و دریافت اکانت‌ها", command=self.verify,
                   bg="#263548", fg="white", activebackground="#344963",
                   relief="flat", font=("Segoe UI", 10, "bold"), pady=9).pack(fill="x")
@@ -95,6 +100,10 @@ class ZeusInstaller:
     def label(self, parent, text):
         tk.Label(parent, text=text, bg="#111a26", fg="#c3cfdd",
                  font=("Segoe UI", 9, "bold"), anchor="e").pack(fill="x", pady=(7, 0))
+
+    def open_token_page(self):
+        webbrowser.open("https://dash.cloudflare.com/profile/api-tokens")
+        self.set_status("صفحه ساخت API Token در مرورگر باز شد.")
 
     def toggle_token(self):
         self.token_entry.configure(show="" if self.token_entry.cget("show") else "•")
@@ -162,7 +171,7 @@ class ZeusInstaller:
             return
         account = self.accounts[index]["id"]
         def job():
-            worker_source = resource_path("worker.js").read_text(encoding="utf-8")
+            worker_source = resource_path("index.js").read_text(encoding="utf-8")
             self.logline("۱/۵ دریافت یا ساخت ساب‌دامین workers.dev...")
             try:
                 sub = api_call(token, f"/accounts/{account}/workers/subdomain")
